@@ -10,7 +10,7 @@ final class AccountManager {
 
     private let service: AccountService
     private let defaults: UserDefaults
-    private let hasDevicePIN: () -> Bool
+    private let devicePINPresence: () -> PINPresence
     private let onAuthenticated: () -> Void
     private let onSignedOut: () -> Void
     private var eventsTask: Task<Void, Never>?
@@ -18,13 +18,13 @@ final class AccountManager {
     init(
         service: AccountService,
         defaults: UserDefaults = .standard,
-        hasDevicePIN: @escaping () -> Bool,
+        devicePINPresence: @escaping () -> PINPresence,
         onAuthenticated: @escaping () -> Void,
         onSignedOut: @escaping () -> Void
     ) {
         self.service = service
         self.defaults = defaults
-        self.hasDevicePIN = hasDevicePIN
+        self.devicePINPresence = devicePINPresence
         self.onAuthenticated = onAuthenticated
         self.onSignedOut = onSignedOut
     }
@@ -68,12 +68,12 @@ final class AccountManager {
             onSignedOut()
             state = .signedOut
         } else if let user = service.currentUser() {
-            if hasDevicePIN() {
-                state = .signedIn(user)
-            } else {
+            if devicePINPresence() == .absent {
                 await service.signOut(scope: .local)
                 onSignedOut()
                 state = .signedOut
+            } else {
+                state = .signedIn(user)
             }
         } else {
             state = .signedOut

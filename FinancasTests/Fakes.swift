@@ -29,7 +29,12 @@ final class FakePINStore: PINStore {
         self.pin = pin
     }
 
-    var hasPIN: Bool { pin != nil }
+    var isUnreadable = false
+
+    var presence: PINPresence {
+        if isUnreadable { return .unreadable }
+        return pin == nil ? .absent : .present
+    }
 
     func save(_ pin: String) throws(PINStoreError) {
         self.pin = pin

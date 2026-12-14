@@ -12,8 +12,14 @@ final class KeychainPINStore: PINStore {
         self.service = service
     }
 
-    var hasPIN: Bool {
-        readRecord() != nil
+    var presence: PINPresence {
+        var query = baseQuery
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        switch SecItemCopyMatching(query as CFDictionary, nil) {
+        case errSecSuccess: return .present
+        case errSecItemNotFound: return .absent
+        default: return .unreadable
+        }
     }
 
     var failedAttempts: Int {

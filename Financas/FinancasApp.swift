@@ -43,7 +43,7 @@ struct FinancasApp: App {
         _navigation = State(initialValue: navigation)
         let account = AccountManager(
             service: SupabaseAccountService(client: client),
-            hasDevicePIN: { lock.hasPIN },
+            devicePINPresence: { lock.refreshPINPresence() },
             onAuthenticated: { lock.beginAfterAccountLogin() },
             onSignedOut: {
                 lock.resetForSignOut()

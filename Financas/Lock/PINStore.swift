@@ -2,7 +2,7 @@ import Foundation
 
 @MainActor
 protocol PINStore: AnyObject {
-    var hasPIN: Bool { get }
+    var presence: PINPresence { get }
     var failedAttempts: Int { get set }
     var lockedUntil: Date? { get set }
 

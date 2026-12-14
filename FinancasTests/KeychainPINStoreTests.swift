@@ -15,7 +15,7 @@ struct KeychainPINStoreTests {
 
         try store.save("1234")
 
-        #expect(store.hasPIN)
+        #expect(store.presence == .present)
         #expect(store.matches("1234"))
         #expect(!store.matches("4321"))
     }
@@ -39,7 +39,7 @@ struct KeychainPINStoreTests {
 
         store.clear()
 
-        #expect(!store.hasPIN)
+        #expect(store.presence == .absent)
         #expect(store.failedAttempts == 0)
         #expect(store.lockedUntil == nil)
     }

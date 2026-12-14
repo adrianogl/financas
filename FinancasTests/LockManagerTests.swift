@@ -272,6 +272,34 @@ struct LockManagerTests {
         #expect(!manager.shouldAutoUnlock)
     }
 
+    @Test func unreadablePINAtLaunchIsTreatedAsExisting() {
+        let pinStore = FakePINStore(pin: "1234")
+        pinStore.isUnreadable = true
+
+        let manager = makeManager(pinStore: pinStore)
+
+        #expect(manager.hasPIN)
+    }
+
+    @Test func refreshKeepsPINWhileUnreadable() {
+        let pinStore = FakePINStore(pin: "1234")
+        let manager = makeManager(pinStore: pinStore)
+        pinStore.isUnreadable = true
+
+        #expect(manager.refreshPINPresence() == .unreadable)
+        #expect(manager.hasPIN)
+    }
+
+    @Test func refreshPicksUpPINOnceReadable() {
+        let pinStore = FakePINStore()
+        pinStore.isUnreadable = true
+        let manager = makeManager(pinStore: pinStore)
+        pinStore.isUnreadable = false
+
+        #expect(manager.refreshPINPresence() == .absent)
+        #expect(!manager.hasPIN)
+    }
+
     @Test func signOutResetClearsPIN() async {
         let pinStore = FakePINStore(pin: "1234")
         let clock = FakeClock()

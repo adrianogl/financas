@@ -29,7 +29,7 @@ final class LockManager {
         self.pinStore = pinStore
         self.relockInterval = relockInterval
         self.now = now
-        hasPIN = pinStore.hasPIN
+        hasPIN = pinStore.presence != .absent
         biometry = authenticator.availableBiometry
         lockedUntil = pinStore.lockedUntil
     }
@@ -37,6 +37,15 @@ final class LockManager {
     var isUnlocked: Bool { phase == .unlocked }
     var needsSetup: Bool { isUnlocked && !hasPIN }
     var showsHome: Bool { phase == .biometric || phase == .unlocked }
+
+    @discardableResult
+    func refreshPINPresence() -> PINPresence {
+        let presence = pinStore.presence
+        if presence != .unreadable {
+            hasPIN = presence == .present
+        }
+        return presence
+    }
 
     func autoUnlockIfNeeded() {
         guard shouldAutoUnlock, phase == .locked else { return }
@@ -123,6 +132,7 @@ final class LockManager {
     }
 
     func willEnterForeground() {
+        refreshPINPresence()
         guard let backgroundedAt else { return }
         self.backgroundedAt = nil
         if phase == .unlocked && now().timeIntervalSince(backgroundedAt) >= relockInterval {

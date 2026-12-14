@@ -6,13 +6,13 @@ import Testing
 final class AccountManagerHarness {
     let service = FakeAccountService()
     let defaults = UserDefaults(suiteName: "AccountManagerTests.\(UUID().uuidString)")!
-    var hasPIN = true
+    var pinPresence = PINPresence.present
     var authenticatedCount = 0
     var signedOutCount = 0
     lazy var manager = AccountManager(
         service: service,
         defaults: defaults,
-        hasDevicePIN: { [unowned self] in hasPIN },
+        devicePINPresence: { [unowned self] in pinPresence },
         onAuthenticated: { [unowned self] in authenticatedCount += 1 },
         onSignedOut: { [unowned self] in signedOutCount += 1 }
     )
@@ -58,12 +58,24 @@ struct AccountManagerTests {
     @Test func restoredSessionWithoutPINIsDiscarded() async {
         let harness = AccountManagerHarness()
         harness.service.storedUser = .sample
-        harness.hasPIN = false
+        harness.pinPresence = .absent
 
         await harness.manager.start()
 
         #expect(harness.manager.state == .signedOut)
         #expect(harness.service.signOutScopes == [.local])
+    }
+
+    @Test func restoredSessionStaysWhenPINIsUnreadable() async {
+        let harness = AccountManagerHarness()
+        harness.service.storedUser = .sample
+        harness.pinPresence = .unreadable
+
+        await harness.manager.start()
+
+        #expect(harness.manager.state == .signedIn(.sample))
+        #expect(harness.service.signOutScopes.isEmpty)
+        #expect(harness.signedOutCount == 0)
     }
 
     @Test func staysSignedInWhenServiceHasNoEvents() async {
